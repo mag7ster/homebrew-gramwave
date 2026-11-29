@@ -17,53 +17,49 @@ For a source build on x86_64 without a compatible bottle, set
 `HOMEBREW_GRAMWAVE_TELEGRAM_CONFIG` to the absolute path of your own credentials
 file. [Gramwave build instructions](https://github.com/mag7ster/gramwave#build-and-run)
 
-## Check the bottles locally
+## Check the bottle
 
-With Podman, Python 3.11 or later and the tap checked out, run the local release
-check against a Gramwave source tag.
-
-```sh
-./release.sh --check v0.3.0
-```
-
-The check uses a synthetic Telegram API pair. It builds and tests the packages
-in the Homebrew Ubuntu 24.04 x86_64 container, then pours the bottles in a fresh
-container. The script prints the directory containing the bottles, checksums,
-installed formula list and measured Cellar growth.
-
-To check an unpublished source commit, create a Git archive and pass its
-absolute path as the second argument.
+Run this from a checkout of [Gramwave](https://github.com/mag7ster/gramwave).
+Use the tag you want to check.
 
 ```sh
-git -C /path/to/gramwave archive --format=tar.gz --prefix=gramwave-0.3.0/ \
-  -o /tmp/gramwave-0.3.0.tar.gz HEAD
-./release.sh --check v0.3.0 /tmp/gramwave-0.3.0.tar.gz
+gh workflow run release.yml --ref main -f tag=v0.4.0
+gh run list --workflow release.yml --limit 5
 ```
+
+The workflow builds a Linux x86_64 bottle with a test Telegram API pair, then
+installs it in a fresh Homebrew container. Download the verified bottle and
+formulae from the run's artifacts.
 
 ## Publish a release
 
-Use the same private credentials file as for a local Gramwave build. By default
-the script looks for `${XDG_CONFIG_HOME:-$HOME/.config}/gramwave/telegram.conf`.
-`GRAMWAVE_TELEGRAM_CONFIG` can point to a different file. Put the API ID and hash
-on separate lines and set the file's permissions to `600`. Keep it outside both
-Git repositories. The published binary includes the app's API pair.
+Update the Gramwave version in `Cargo.toml` and `Cargo.lock`. Once the release
+commit is on `main`, push its matching `vX.Y.Z` tag. GitHub Actions verifies
+the source, publishes the bottle and SHA-256 checksums to the Gramwave GitHub
+Release, and updates this tap. Ship packaging fixes in the next patch release.
 
-Push the Gramwave source tag first. Commit the tap changes locally on a branch
-that includes the current tap `main`. Run the script with the new source tag.
+### One-time setup
+
+In the Gramwave repository, configure the `release-build` and
+`release-publish` GitHub environments to accept tags matching `v*`.
+Set `TELEGRAM_CONFIG` in `release-build` from a private file with the app's API
+ID on line one and API hash on line two. The published binary embeds the pair.
+
+Create a fine-grained GitHub token for this tap repository only, with
+`Contents: Read and write`. Set it as `HOMEBREW_TAP_TOKEN` in `release-publish`.
 
 ```sh
-./release.sh v0.3.0
+gh secret set TELEGRAM_CONFIG -R mag7ster/gramwave --env release-build < /path/to/telegram.conf
+gh secret set HOMEBREW_TAP_TOKEN -R mag7ster/gramwave --env release-publish
 ```
 
-The script verifies installation in a fresh container and pushes updated
-formulae and a new bottle tag atomically. Existing
-dependency bottle blocks are reused. When changing one of the dependency
-builds, increment its formula revision unless the upstream version changes, and
-remove its bottle block so the script builds and publishes a replacement. A
-published Gramwave bottle tag is immutable.
+### Recover a failed publication
 
-To release a packaging fix for an existing upstream tag, increment
-`revision` in `Formula/gramwave.rb` and pass the same source tag. For example,
-republishing `v0.2.0` with revision 1 creates `bottle-v0.2.0-r1` and Homebrew
-offers `0.2.0_1` as an upgrade. Switching to a newer source tag clears the
-formula revision.
+Use **Re-run failed jobs** in the existing release run to reuse the verified
+bottle if publication or the tap push fails. If a formula changed during that
+run, resolve the change before retrying. Already published assets must match
+their verified checksums.
+
+To replace the TDLib dependency bottle, update its formula on the tap first.
+Bump its formula revision if the upstream version is unchanged and remove its
+old bottle block. The next Gramwave release builds and publishes both bottles.
