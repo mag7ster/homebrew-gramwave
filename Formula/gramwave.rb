@@ -5,6 +5,11 @@ class Gramwave < Formula
   sha256 "98c10cdc699a249c5a5ecd319047163ef6100b63c19ba28fd26eb752b4cb2c44"
   license "MIT"
 
+  bottle do
+    root_url "https://raw.githubusercontent.com/mag7ster/homebrew-gramwave/bottle-v0.4.0"
+    sha256 cellar: :any, x86_64_linux: "479ef8fa8a0f3771fc0bd2173e89f6456d71dd7d60ece8a053e7fdcf749d275f"
+  end
+
 
 
   depends_on :linux
