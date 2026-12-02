@@ -118,7 +118,7 @@ class Gramwave < Formula
     system "iconutil", "-c", "icns", "-o", contents/"Resources/gramwave.icns", iconset
     system "codesign", "--force", "--sign", "-", contents/"Frameworks/libtdjson.1.8.61.dylib"
     system "codesign", "--force", "--sign", "-", contents.parent
-    (bin/"gramwave").write_exec_script executable
+    bin.write_exec_script executable
   end
 
   test do
