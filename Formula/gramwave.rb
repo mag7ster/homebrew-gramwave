@@ -53,7 +53,7 @@ class Gramwave < Formula
       end
       dylib = frameworks/"libtdjson.1.8.61.dylib"
       %w[libssl.3.dylib libcrypto.3.dylib].each do |name|
-        replacement = dep("openssl@3").opt_lib/name
+        replacement = Formula["openssl@3"].opt_lib/name
         original = "/opt/homebrew/opt/openssl@3/lib/#{name}"
         next if replacement.to_s == original
 
