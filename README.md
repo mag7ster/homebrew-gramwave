@@ -20,18 +20,21 @@ file. [Gramwave build instructions](https://github.com/mag7ster/gramwave#build-a
 
 ## Check the bottle
 
-Run this from a checkout of [Gramwave](https://github.com/mag7ster/gramwave).
-Use the tag you want to check.
+Run this from an up-to-date `main` checkout of
+[Gramwave](https://github.com/mag7ster/gramwave).
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v0.4.0
+gh workflow run release.yml --ref main -f commit="$(git rev-parse HEAD)"
 gh run list --workflow release.yml --limit 5
 ```
 
 The workflow builds packages with a test Telegram API pair, pours the Linux
 bottles in fresh containers and reinstalls the macOS bottle on the macOS
-runner. Download the verified artifacts from the run. Exercise sign-in and
-audio playback separately with a release candidate that has a real API pair.
+runner. Download the bottle for your machine from the run and install it
+locally with `brew install ./<bottle-file>.tar.gz`. If the Linux artifacts
+include a matching `gramwave-tdlib` bottle, install that bottle first. Use a
+GitHub pre-release bottle to test sign-in and audio playback with the real API
+pair.
 
 ## Publish a release
 
