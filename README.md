@@ -1,6 +1,6 @@
 # Gramwave Homebrew tap
 
-Install [Gramwave](https://github.com/mag7ster/gramwave) on Linux x86_64.
+Install [Gramwave](https://github.com/mag7ster/gramwave) on Linux or macOS.
 
 ```sh
 brew trust --tap mag7ster/gramwave
@@ -8,10 +8,11 @@ brew tap mag7ster/gramwave
 brew install mag7ster/gramwave/gramwave
 ```
 
-Homebrew uses the Gramwave bottle on compatible Linux x86_64 systems. New
-bottles include Gramwave's Telegram API credentials. Sign in by QR or phone.
-The tap ships TDLib 1.8.61. Gramwave 0.3.0 uses Rodio and Symphonia for
-playback, with ALSA for audio output.
+Current release assets and compatible architectures are listed on
+[Gramwave Releases](https://github.com/mag7ster/gramwave/releases).
+Bottles include Gramwave's Telegram API credentials. Sign in by QR or phone.
+Run `gramwave` to open the player. The Apple Silicon bottle targets macOS 15
+or later and installs the app bundle inside the formula.
 
 For a source build on x86_64 without a compatible bottle, set
 `HOMEBREW_GRAMWAVE_TELEGRAM_CONFIG` to the absolute path of your own credentials
@@ -27,9 +28,10 @@ gh workflow run release.yml --ref main -f tag=v0.4.0
 gh run list --workflow release.yml --limit 5
 ```
 
-The workflow builds a Linux x86_64 bottle with a test Telegram API pair, then
-installs it in a fresh Homebrew container. Download the verified bottle and
-formulae from the run's artifacts.
+The workflow builds packages with a test Telegram API pair, pours the Linux
+bottles in fresh containers and reinstalls the macOS bottle on the macOS
+runner. Download the verified artifacts from the run. Exercise sign-in and
+audio playback separately with a release candidate that has a real API pair.
 
 ## Publish a release
 
