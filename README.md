@@ -36,9 +36,21 @@ audio playback separately with a release candidate that has a real API pair.
 ## Publish a release
 
 Update the Gramwave version in `Cargo.toml` and `Cargo.lock`. Once the release
-commit is on `main`, push its matching `vX.Y.Z` tag. GitHub Actions verifies
-the source, publishes the bottle and SHA-256 checksums to the Gramwave GitHub
-Release, and updates this tap. Ship packaging fixes in the next patch release.
+commit is on `main`, push its matching `vX.Y.Z` tag. GitHub Actions verifies the
+source and publishes the packages and checksums as a GitHub pre-release. The
+Homebrew tap continues to serve the previous stable version.
+
+Test the pre-release packages, including sign-in and audio playback. Then run
+Release on the same tag with the successful pre-release run ID. Find the ID at
+the end of the run's URL. Promotion reuses the saved packages, marks the GitHub
+release as stable and updates the Homebrew tap.
+
+```sh
+gh workflow run release.yml -R mag7ster/gramwave --ref vX.Y.Z -f promote_run=RUN_ID
+```
+
+Promote before the run artifact expires. If the packages need to change, use a
+new patch version and tag.
 
 ### One-time setup
 
@@ -57,10 +69,10 @@ gh secret set HOMEBREW_TAP_TOKEN -R mag7ster/gramwave --env release-publish
 
 ### Recover a failed publication
 
-Use **Re-run failed jobs** in the existing release run to reuse the verified
-bottle if publication or the tap push fails. If a formula changed during that
-run, resolve the change before retrying. Already published assets must match
-their verified checksums.
+Use **Re-run failed jobs** on the failed pre-release or promotion run to reuse
+the verified bottles. If a formula changed after the build started, resolve the
+change before retrying. Already published assets must match their verified
+checksums.
 
 To replace the TDLib dependency bottle, update its formula on the tap first.
 Bump its formula revision if the upstream version is unchanged and remove its
