@@ -28,9 +28,11 @@ gh workflow run release.yml --ref main -f commit="$(git rev-parse HEAD)"
 gh run list --workflow release.yml --limit 5
 ```
 
-The workflow builds packages with a test Telegram API pair, pours the Linux
-bottles in fresh containers and reinstalls the macOS bottle on the macOS
-runner. Download the bottle for your machine from the run and install it
+Use `target=macos` or `target=windows` for a single-platform rehearsal.
+Use `tap_commit` to rehearse a specific tap SHA. The Homebrew jobs share one
+prepared tap snapshot. Linux pours the bottles in fresh containers, and
+the macOS runner reinstalls its own bottle. Rehearsals use a test Telegram
+API pair. Download the bottle for your machine from the run and install it
 locally with `brew install ./<bottle-file>.tar.gz`. If the Linux artifacts
 include a matching `gramwave-tdlib` bottle, install that bottle first. Use a
 GitHub pre-release bottle to test sign-in and audio playback with the real API
@@ -73,10 +75,21 @@ gh secret set HOMEBREW_TAP_TOKEN -R mag7ster/gramwave --env release-publish
 ### Recover a failed publication
 
 Use **Re-run failed jobs** on the failed pre-release or promotion run to reuse
-the verified bottles. If a formula changed after the build started, resolve the
-change before retrying. Already published assets must match their verified
-checksums.
+the verified packages. A repeat publication uploads any missing draft assets
+and checks the hashes of files already uploaded. Promotion checks the public
+downloads before updating the tap. If a formula changed after the build
+started, resolve the change before retrying.
 
-To replace the TDLib dependency bottle, update its formula on the tap first.
-Bump its formula revision if the upstream version is unchanged and remove its
-old bottle block. The next Gramwave release builds and publishes both bottles.
+## Reuse TDLib builds
+
+Linux Homebrew releases reuse the existing `gramwave-tdlib` bottles for both
+architectures. To rebuild TDLib deliberately, update its tap formula,
+bump the formula revision if the upstream version is unchanged, and remove
+the old bottle block. The next Gramwave release builds new TDLib bottles.
+The macOS formula downloads a pinned prebuilt TDLib archive.
+
+Windows CI and packaging share the installed static TDLib libraries through
+GitHub Actions' cache. The **Windows TDLib cache** workflow warms the cache
+for release tags when the recipe changes on Gramwave's `main` and refreshes
+access twice a week. If Actions evicts an entry, the next cold run rebuilds
+TDLib for that Windows architecture.
