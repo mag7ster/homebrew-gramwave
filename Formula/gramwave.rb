@@ -1,14 +1,17 @@
 class Gramwave < Formula
   desc "Read-only Telegram music player"
   homepage "https://github.com/mag7ster/gramwave"
-  url "https://github.com/mag7ster/gramwave/archive/refs/tags/v0.4.2.tar.gz"
-  sha256 "df862b35a08ce212d2502567b19d53d1a0281cac997d988a012813c9cce3849a"
+  url "https://github.com/mag7ster/gramwave/archive/refs/tags/v0.4.3.tar.gz"
+  sha256 "8b789f6f20f8721e6ae72aec549b570c093921860ebcb0af244984af020e528e"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/mag7ster/gramwave/releases/download/v0.4.2"
-    sha256 cellar: :any, x86_64_linux: "b20a3098ecbdc70cf3bc1c8dd73fb0149a8710c79fbc83bdabadaa734e2d51e2"
+    root_url "https://github.com/mag7ster/gramwave/releases/download/v0.4.3"
+    sha256 cellar: :any, x86_64_linux: "c077a441409fbc14d5b4579b337a5730ad463c649e1c02625fe1f86b81f35e5d"
+    sha256 cellar: :any, arm64_linux: "ec49156742d9fbac6e26f1e156ca24f2f440092d94894366207ea1c2c2fb8d8d"
+    sha256 cellar: :any, arm64_sequoia: "c38db1f256a40f59b7f5ad921774e0e072a17ec070e0b7dde40a20647bfc09c3"
   end
+
 
 
 
