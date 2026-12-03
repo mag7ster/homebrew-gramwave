@@ -89,6 +89,7 @@ the old bottle block. The next Gramwave release builds new TDLib bottles.
 The macOS formula downloads a pinned prebuilt TDLib archive.
 
 Windows CI and packaging share the installed static TDLib libraries through
-GitHub Actions' cache. A change to the Windows TDLib recipe runs Native ports
-on Gramwave's `main` to warm the cache for release tags. Actions can evict
-unused entries, so a cold run rebuilds TDLib once per Windows architecture.
+GitHub Actions' cache. The **Windows TDLib cache** workflow warms the cache
+for release tags when the recipe changes on Gramwave's `main` and refreshes
+access twice a week. If Actions evicts an entry, the next cold run rebuilds
+TDLib for that Windows architecture.
