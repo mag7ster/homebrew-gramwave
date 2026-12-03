@@ -29,8 +29,12 @@ gh run list --workflow release.yml --limit 5
 ```
 
 Use `target=macos` or `target=windows` for a single-platform rehearsal.
-Use `tap_commit` to rehearse a specific tap SHA. The Homebrew jobs share one
-prepared tap snapshot. Linux pours the bottles in fresh containers, and
+Use `target=homebrew-formula` to check the prepared tap snapshot before building
+bottles. Use `tap_commit` to rehearse a specific tap SHA. A rehearsal of the
+tap's current version has a temporary Homebrew package version such as
+`0.4.3.1`. The app in that bottle still reports `0.4.3`.
+
+The Homebrew jobs share one prepared tap snapshot. Linux pours the bottles in fresh containers, and
 the macOS runner reinstalls its own bottle. Rehearsals use a test Telegram
 API pair. Download the bottle for your machine from the run and install it
 locally with `brew install ./<bottle-file>.tar.gz`. If the Linux artifacts
