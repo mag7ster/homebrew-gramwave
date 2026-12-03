@@ -80,6 +80,15 @@ and checks the hashes of files already uploaded. Promotion checks the public
 downloads before updating the tap. If a formula changed after the build
 started, resolve the change before retrying.
 
-To replace the TDLib dependency bottle, update its formula on the tap first.
-Bump its formula revision if the upstream version is unchanged and remove its
-old bottle block. The next Gramwave release builds and publishes both bottles.
+## Reuse TDLib builds
+
+Linux Homebrew releases reuse the existing `gramwave-tdlib` bottles for both
+architectures. To rebuild TDLib deliberately, update its tap formula,
+bump the formula revision if the upstream version is unchanged, and remove
+the old bottle block. The next Gramwave release builds new TDLib bottles.
+The macOS formula downloads a pinned prebuilt TDLib archive.
+
+Windows CI and packaging share the installed static TDLib libraries through
+GitHub Actions' cache. A change to the Windows TDLib recipe runs Native ports
+on Gramwave's `main` to warm the cache for release tags. Actions can evict
+unused entries, so a cold run rebuilds TDLib once per Windows architecture.
