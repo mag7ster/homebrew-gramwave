@@ -125,6 +125,8 @@ class Gramwave < Formula
   end
 
   test do
-    assert_equal "gramwave #{version}", shell_output("#{bin}/gramwave --version").strip
+    # A same-version rehearsal adds a fourth component only to the bottle version.
+    app_version = version.to_s.sub(/\A(\d+\.\d+\.\d+)\.1\z/, '\1')
+    assert_equal "gramwave #{app_version}", shell_output("#{bin}/gramwave --version").strip
   end
 end
