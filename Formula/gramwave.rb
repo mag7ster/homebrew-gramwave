@@ -25,6 +25,7 @@ class Gramwave < Formula
     depends_on "alsa-lib"
     depends_on "glib"
     depends_on "mag7ster/gramwave/gramwave-tdlib"
+    depends_on "openssl@3"
     depends_on "wayland"
   end
 
@@ -68,6 +69,7 @@ class Gramwave < Formula
     else
       features << "vulkan"
       ENV["GRAMWAVE_TDLIB_DIR"] = dep("gramwave-tdlib").opt_prefix
+      ENV["OPENSSL_DIR"] = dep("openssl@3").opt_prefix
     end
     config = ENV["HOMEBREW_GRAMWAVE_TELEGRAM_CONFIG"]
     if config.to_s.empty?
