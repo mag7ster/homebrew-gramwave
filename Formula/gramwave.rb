@@ -26,6 +26,7 @@ class Gramwave < Formula
     depends_on "glib"
     depends_on "mag7ster/gramwave/gramwave-tdlib"
     depends_on "openssl@3"
+    depends_on "pipewire"
     depends_on "wayland"
   end
 
@@ -127,6 +128,7 @@ class Gramwave < Formula
   end
 
   test do
+    assert_path_exists HOMEBREW_PREFIX/"lib/alsa-lib/libasound_module_pcm_pipewire.so" if OS.linux?
     # A same-version rehearsal adds a fourth component only to the bottle version.
     app_version = version.to_s.sub(/\A(\d+\.\d+\.\d+)\.1\z/, '\1')
     assert_equal "gramwave #{app_version}", shell_output("#{bin}/gramwave --version").strip
