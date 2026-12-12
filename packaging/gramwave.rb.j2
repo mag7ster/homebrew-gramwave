@@ -36,6 +36,7 @@ class Gramwave < Formula
     else
       (libexec/"bin").install "bin/gramwave"
       (libexec/"lib").install_symlink Formula["mag7ster/gramwave/gramwave-tdlib"].opt_lib/"libtdjson.so.1.8.61"
+      (libexec/"lib").install_symlink Formula["alsa-lib"].opt_lib/"libasound.so.2"
       bin.install_symlink libexec/"bin/gramwave"
       share.install Dir["share/*"]
     end
