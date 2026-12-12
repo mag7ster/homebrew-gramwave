@@ -54,7 +54,7 @@ gh release download "$TAG" -R mag7ster/gramwave \
 ansible-playbook -i localhost, packaging/stage-gramwave.yml
 ```
 
-Run the tap's **Gramwave Homebrew installation** workflow against that tag to
+Run the tap's **Homebrew packaging** workflow with `gramwave-tag` set to that tag to
 check all supported platforms before committing a formula update.
 
 ## Release order

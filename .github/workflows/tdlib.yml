@@ -1,4 +1,4 @@
-name: TDLib archives
+name: Homebrew packaging
 on:
   push:
     branches: [packaging/binary-archives]
@@ -9,7 +9,10 @@ on:
         description: Optional Gramwave tag to verify instead of building TDLib
         type: string
       gramwave-run:
-        description: Optional upstream rehearsal run ID
+        description: Optional upstream Linux or all-platform rehearsal run ID
+        type: string
+      gramwave-macos-run:
+        description: Optional separate Apple Silicon rehearsal run ID
         type: string
 
 permissions:
@@ -23,6 +26,7 @@ jobs:
     with:
       tag: ${{ inputs.gramwave-tag }}
       run: ${{ inputs.gramwave-run }}
+      macos-run: ${{ inputs.gramwave-macos-run }}
 
   linux:
     if: github.event_name != 'workflow_dispatch' || inputs.gramwave-tag == ''
