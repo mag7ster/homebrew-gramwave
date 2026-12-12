@@ -6,6 +6,10 @@ test "$(uname -m)" = "$arch"
 test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.39'
 cp -R /source /tmp/tap
 git config --global --add safe.directory /tmp/tap/.git
+cp /source/scripts/gramwave-tdlib-source.rb /tmp/tap/Formula/gramwave-tdlib.rb
+git -C /tmp/tap add Formula/gramwave-tdlib.rb
+git -C /tmp/tap diff --cached --quiet || \
+  git -C /tmp/tap -c user.name=CI -c user.email=ci@example.com commit -m "Use the TDLib source recipe"
 brew tap mag7ster/gramwave file:///tmp/tap
 brew trust --tap mag7ster/gramwave
 formula=mag7ster/gramwave/gramwave-tdlib
