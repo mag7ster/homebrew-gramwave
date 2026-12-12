@@ -1,0 +1,100 @@
+- name: Package or verify the pinned Linux TDLib
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    arch: "{{ lookup('env', 'TDLIB_ARCH') }}"
+    mode: "{{ lookup('env', 'TDLIB_MODE') }}"
+    work: "{{ lookup('env', 'GITHUB_WORKSPACE') }}"
+    execution: [docker, exec, gramwave-tdlib]
+    tap: mag7ster/gramwave
+    formula: "{{ tap }}/gramwave-tdlib"
+    archive: "gramwave-tdlib-1.8.61-linux-{{ arch }}.tar.gz"
+    archive_base: file:///dist
+    checksums: "{{ {arch: digest.stat.checksum} }}"
+  tasks:
+    - name: Validate the platform and operation
+      ansible.builtin.assert:
+        that:
+          - arch in ['x86_64', 'aarch64']
+          - mode in ['build', 'verify']
+
+    - name: Require the selected native architecture
+      ansible.builtin.command:
+        argv: "{{ execution + ['uname', '-m'] }}"
+      register: machine
+      failed_when: machine.rc != 0 or machine.stdout != arch
+      changed_when: false
+
+    - name: Require the Linux release baseline
+      ansible.builtin.command:
+        argv: "{{ execution + ['getconf', 'GNU_LIBC_VERSION'] }}"
+      register: glibc
+      failed_when: glibc.rc != 0 or glibc.stdout != 'glibc 2.39'
+      changed_when: false
+
+    - name: Trust the mounted Git repository
+      ansible.builtin.command:
+        argv: "{{ execution + ['git', 'config', '--global', '--add', 'safe.directory', '/source/.git'] }}"
+
+    - name: Register the tap
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew', 'tap', tap, 'file:///source'] }}"
+
+    - name: Trust the build and test formulae
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew', 'trust', '--tap', tap] }}"
+
+    - name: Locate the formula in the container
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew', '--repository', tap] }}"
+      register: tap_path
+      changed_when: false
+
+    - name: Build the release archive
+      when: mode == 'build'
+      block:
+        - name: Use the pinned TDLib source recipe
+          ansible.builtin.command:
+            argv: "{{ execution + ['cp', '/source/packaging/gramwave-tdlib-source.rb', tap_path.stdout + '/Formula/gramwave-tdlib.rb'] }}"
+        - name: Build TDLib
+          ansible.builtin.command:
+            argv: "{{ execution + ['brew', 'install', '--build-from-source', formula] }}"
+        - name: Test the compiled TDLib
+          ansible.builtin.command:
+            argv: "{{ execution + ['brew', 'test', formula] }}"
+        - name: Locate the installed library
+          ansible.builtin.command:
+            argv: "{{ execution + ['brew', '--prefix', formula] }}"
+          register: prefix
+          changed_when: false
+        - name: Archive the shared library and its link
+          ansible.builtin.command:
+            argv: "{{ execution + ['tar', '-C', prefix.stdout + '/lib', '-czf', '/dist/' + archive, 'libtdjson.so.1.8.61', 'libtdjson.so'] }}"
+
+    - name: Install and verify the TDLib archive
+      when: mode == 'verify'
+      block:
+        - name: Hash the TDLib archive
+          ansible.builtin.stat:
+            path: "{{ work }}/dist/{{ archive }}"
+            checksum_algorithm: sha256
+          register: digest
+        - name: Render a formula with the local archive URL
+          ansible.builtin.template:
+            src: gramwave-tdlib-binary.rb.j2
+            dest: "{{ work }}/gramwave-tdlib.rb"
+            mode: '0644'
+        - name: Use the prepared binary formula
+          ansible.builtin.command:
+            argv: "{{ execution + ['cp', '/source/gramwave-tdlib.rb', tap_path.stdout + '/Formula/gramwave-tdlib.rb'] }}"
+        - name: Install and test the release archive
+          ansible.builtin.command:
+            argv: "{{ execution + ['brew'] + item + [formula] }}"
+          loop: [[install], [linkage, --test], [test]]
+        - name: Save the verified checksum
+          ansible.builtin.copy:
+            dest: "{{ work }}/dist-checksums/{{ archive }}.sha256"
+            content: "{{ digest.stat.checksum }}  {{ archive }}\n"
+            mode: '0644'

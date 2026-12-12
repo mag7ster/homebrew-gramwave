@@ -2,7 +2,7 @@ name: TDLib archives
 on:
   push:
     branches: [packaging/binary-archives]
-    paths: [.github/workflows/tdlib.yml, scripts/**]
+    paths: [.github/workflows/tdlib.yml, packaging/**]
   workflow_dispatch:
 
 permissions:
@@ -21,21 +21,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: |
-          mkdir dist
-          sudo chown 1000:1000 dist
-          docker run --rm -e HOMEBREW_NO_AUTO_UPDATE=1 -e HOMEBREW_MAKE_JOBS=4 \
-            -v "$PWD:/source:ro" -v "$PWD/dist:/dist" \
-            ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
-            bash /source/scripts/package-tdlib.sh "${{ matrix.arch }}"
-      - name: Install the archive with Homebrew in a clean container
+      - name: Build and verify the TDLib archive
+        env:
+          TDLIB_ARCH: ${{ matrix.arch }}
         run: |
-          docker run --rm -e HOMEBREW_NO_AUTO_UPDATE=1 \
-            -v "$PWD:/source:ro" -v "$PWD/dist:/dist:ro" \
-            ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
-            bash /source/scripts/package-tdlib.sh "${{ matrix.arch }}" verify
+          mkdir dist dist-checksums
+          sudo chown 1000:1000 dist
+          trap 'docker rm -f gramwave-tdlib >/dev/null 2>&1 || true' EXIT
+          for mode in build verify; do
+            docker run --detach --rm --name gramwave-tdlib \
+              -e HOMEBREW_NO_AUTO_UPDATE=1 -e HOMEBREW_MAKE_JOBS=4 \
+              -v "$PWD:/source:ro" -v "$PWD/dist:/dist" \
+              ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
+              sleep infinity
+            TDLIB_MODE="$mode" ansible-playbook -i localhost, packaging/tdlib.yml
+            docker rm -f gramwave-tdlib
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: tdlib-linux-${{ matrix.arch }}
-          path: dist/
+          path: |
+            dist/
+            dist-checksums/
           if-no-files-found: error

@@ -12,12 +12,12 @@ class GramwaveTdlib < Formula
 
   on_linux do
     on_intel do
-      url "@BASE@/gramwave-tdlib-1.8.61-linux-x86_64.tar.gz"
-      sha256 "@X64@"
+      url "{{ archive_base }}/gramwave-tdlib-1.8.61-linux-x86_64.tar.gz"
+      sha256 "{{ checksums.get("x86_64", "0" * 64) }}"
     end
     on_arm do
-      url "@BASE@/gramwave-tdlib-1.8.61-linux-aarch64.tar.gz"
-      sha256 "@ARM@"
+      url "{{ archive_base }}/gramwave-tdlib-1.8.61-linux-aarch64.tar.gz"
+      sha256 "{{ checksums.get("aarch64", "0" * 64) }}"
     end
   end
 
