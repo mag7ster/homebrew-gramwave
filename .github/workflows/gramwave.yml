@@ -1,0 +1,70 @@
+name: Gramwave Homebrew installation
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Gramwave version (vX.Y.Z)
+        required: true
+      run:
+        description: Optional Gramwave Actions run ID for a rehearsal
+        required: false
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      run:
+        type: string
+      macos-run:
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, platform: linux-x86_64}
+          - {runner: ubuntu-24.04-arm, platform: linux-arm64}
+          - {runner: macos-15, platform: macos-arm64}
+    runs-on: ${{ matrix.runner }}
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      TAG: ${{ inputs.tag }}
+      RUN_ID: ${{ (matrix.platform == 'macos-arm64' && inputs.macos-run) || inputs.run }}
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'macOS'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - if: runner.os == 'macOS'
+        run: pipx install --python "$(command -v python)" ansible-core==2.21.5
+      - name: Download the upstream release or rehearsal archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$RUN_ID" ]]; then
+            [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+            gh run download "$RUN_ID" -R mag7ster/gramwave -n "desktop-$PLATFORM" -D dist
+          else
+            gh release download "$TAG" -R mag7ster/gramwave -p "gramwave-$PLATFORM.tar.gz" -p SHA256SUMS -D dist
+            cd dist
+            grep -F "  gramwave-$PLATFORM.tar.gz" SHA256SUMS | shasum -a 256 -c
+          fi
+      - name: Start clean Linuxbrew
+        id: linuxbrew
+        if: runner.os == 'Linux'
+        run: |
+          docker run --detach --rm --name gramwave-homebrew -e HOMEBREW_NO_AUTO_UPDATE=1 \
+            -v "$PWD:/source:ro" \
+            ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
+            sleep infinity
+      - run: ansible-playbook -i localhost, packaging/gramwave.yml
+      - if: always() && steps.linuxbrew.outcome == 'success'
+        run: docker rm -f gramwave-homebrew

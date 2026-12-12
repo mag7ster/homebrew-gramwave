@@ -1,0 +1,32 @@
+- name: Pin both verified TDLib archives in the tap
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    archives: "{{ lookup('env', 'TDLIB_ARCHIVES') }}"
+    archive_base: https://github.com/mag7ster/homebrew-gramwave/releases/download/tdlib-1.8.61-r4
+    arches: [x86_64, aarch64]
+    checksums: "{{ dict(arches | zip(verified.results | map(attribute='stat.checksum'))) }}"
+  tasks:
+    - name: Hash the verified files
+      ansible.builtin.stat:
+        path: "{{ archives }}/gramwave-tdlib-1.8.61-linux-{{ item }}.tar.gz"
+        checksum_algorithm: sha256
+      loop: "{{ arches }}"
+      register: verified
+
+    - name: Verify the downloaded archives match the build checksums
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.checksum == (lookup('file', item.stat.path + '.sha256').split() | first)
+      loop: "{{ verified.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Write the pinned TDLib formula
+      ansible.builtin.template:
+        src: gramwave-tdlib-binary.rb.j2
+        dest: "{{ playbook_dir }}/../Formula/gramwave-tdlib.rb"
+        mode: '0644'

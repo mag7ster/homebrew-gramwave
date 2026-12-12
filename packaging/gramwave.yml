@@ -1,0 +1,61 @@
+- name: Test the prepared Gramwave formula against a release archive
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    work: "{{ lookup('env', 'GITHUB_WORKSPACE') }}"
+    platform: "{{ lookup('env', 'PLATFORM') }}"
+    version: "{{ lookup('env', 'TAG') | regex_replace('^v', '') }}"
+    linux: "{{ platform.startswith('linux-') }}"
+    execution: "{{ ['docker', 'exec', 'gramwave-homebrew'] if linux else [] }}"
+    source: "{{ '/source' if linux else work }}"
+    base: "file://{{ source }}/dist"
+    checksums: "{{ {platform: digest.stat.checksum} }}"
+    tap: mag7ster/gramwave
+    formula: "{{ tap }}/gramwave"
+  tasks:
+    - name: Require a supported target
+      ansible.builtin.assert:
+        that:
+          - platform in ['linux-x86_64', 'linux-arm64', 'macos-arm64']
+
+    - name: Verify the supplied archive exists
+      ansible.builtin.stat:
+        path: "{{ work }}/dist/gramwave-{{ platform }}.tar.gz"
+        checksum_algorithm: sha256
+      register: digest
+
+    - name: Render the Homebrew formula for the local archive
+      ansible.builtin.template:
+        src: gramwave.rb.j2
+        dest: "{{ work }}/gramwave.rb"
+        mode: '0644'
+
+    - name: Trust the mounted Linux checkout
+      ansible.builtin.command:
+        argv: "{{ execution + ['git', 'config', '--global', '--add', 'safe.directory', source + '/.git'] }}"
+      when: linux
+
+    - name: Register the staged tap
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew', 'tap', tap, 'file://' + source] }}"
+
+    - name: Trust the staged tap
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew', 'trust', '--tap', tap] }}"
+
+    - name: Locate the formula directory
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew', '--repository', tap] }}"
+      register: tap_path
+      changed_when: false
+
+    - name: Stage the test formula
+      ansible.builtin.command:
+        argv: "{{ execution + ['cp', source + '/gramwave.rb', tap_path.stdout + '/Formula/gramwave.rb'] }}"
+
+    - name: Install, check linkage and run the installed application
+      ansible.builtin.command:
+        argv: "{{ execution + ['brew'] + item + [formula] }}"
+      loop: [[install], [linkage, --test], [test]]
