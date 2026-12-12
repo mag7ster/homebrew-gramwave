@@ -2,7 +2,7 @@ name: TDLib archives
 on:
   push:
     branches: [packaging/binary-archives]
-    paths: [.github/workflows/tdlib.yml, scripts/package-tdlib.sh]
+    paths: [.github/workflows/tdlib.yml, scripts/**]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,12 @@ jobs:
             -v "$PWD:/source:ro" -v "$PWD/dist:/dist" \
             ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
             bash /source/scripts/package-tdlib.sh "${{ matrix.arch }}"
+      - name: Install the archive with Homebrew in a clean container
+        run: |
+          docker run --rm -e HOMEBREW_NO_AUTO_UPDATE=1 \
+            -v "$PWD:/source:ro" -v "$PWD/dist:/dist:ro" \
+            ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
+            bash /source/scripts/package-tdlib.sh "${{ matrix.arch }}" verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: tdlib-linux-${{ matrix.arch }}

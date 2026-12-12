@@ -22,7 +22,7 @@ class GramwaveTdlib < Formula
   end
 
   def install
-    lib.install Dir["lib/libtdjson.so*"]
+    lib.install Dir["libtdjson.so*"]
     assert_path_exists lib/"libtdjson.so.#{version}"
   end
 
