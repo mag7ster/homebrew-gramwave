@@ -23,7 +23,7 @@ class GramwaveTdlib < Formula
 
   def install
     lib.install Dir["libtdjson.so*"]
-    assert_path_exists lib/"libtdjson.so.#{version}"
+    odie "TDLib shared library is missing" unless (lib/"libtdjson.so.#{version}").file?
   end
 
   test do
