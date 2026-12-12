@@ -97,3 +97,47 @@ GitHub Actions' cache. The **Windows TDLib cache** workflow warms the cache
 for release tags when the recipe changes on Gramwave's `main` and refreshes
 access twice a week. If Actions evicts an entry, the next cold run rebuilds
 TDLib for that Windows architecture.
+
+## Verify upstream release archives
+
+Download the archive for your OS and architecture and compare its SHA-256 with
+`SHA256SUMS`. On Linux, install the tap's TDLib formula and system runtime
+dependencies, then test the archive without installing Gramwave:
+
+```sh
+stage=$(mktemp -d)
+tar -xzf gramwave-linux-x86_64.tar.gz -C "$stage"
+mkdir "$stage/lib"
+ln -s "$(brew --prefix gramwave-tdlib)/lib/libtdjson.so.1.8.61" "$stage/lib/"
+ldd "$stage/bin/gramwave"
+"$stage/bin/gramwave" --version
+"$stage/bin/gramwave" --demo
+```
+
+Use `gramwave-linux-arm64.tar.gz` on ARM64. For a rehearsal use
+`gh run download RUN_ID -R mag7ster/gramwave -n desktop-linux-x86_64`
+(or `desktop-linux-arm64`). On macOS open the extracted `Gramwave.app`.
+
+To test a public release through Homebrew after the formula update:
+
+```sh
+brew update
+brew install mag7ster/gramwave/gramwave
+brew test mag7ster/gramwave/gramwave
+gramwave --demo
+```
+
+Use `brew upgrade mag7ster/gramwave/gramwave` for an existing installation.
+The tap can stage a formula update for a public release using the downloaded
+archives and checksum manifest:
+
+```sh
+export TAG=vX.Y.Z
+export GRAMWAVE_ARCHIVES="$(mktemp -d)"
+gh release download "$TAG" -R mag7ster/gramwave \
+  -p 'gramwave-*.tar.gz' -p SHA256SUMS -D "$GRAMWAVE_ARCHIVES"
+ansible-playbook -i localhost, packaging/stage-gramwave.yml
+```
+
+Run the tap's **Gramwave Homebrew installation** workflow against that tag to
+check all supported platforms before committing a formula update.
