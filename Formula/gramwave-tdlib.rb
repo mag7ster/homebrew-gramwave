@@ -5,12 +5,14 @@ class GramwaveTdlib < Formula
   version "1.8.61"
   sha256 "72ec4d4a0a575a7e836941cc6a7e70c5c770aea4a782739f7c803625b9c04722"
   license "BSL-1.0"
-  revision 2
+  revision 3
 
   bottle do
-    root_url "https://raw.githubusercontent.com/mag7ster/homebrew-gramwave/bottle-v0.2.0-r1"
-    sha256 cellar: :any, x86_64_linux: "e3e5eb4530596d76b1058d14e7ebf2228d7fe1ca7296c5233fd9b0de677a6c03"
+    root_url "https://github.com/mag7ster/gramwave/releases/download/v0.4.3"
+    sha256 cellar: :any, x86_64_linux: "53253602caab181d42fa210d41a089adb9ccf71405ee44c239692a0a45bfb489"
+    sha256 cellar: :any, arm64_linux: "f1ddb464c16664240ca2e86a666dc5ec221e513079a8d984c01e87f00060ad69"
   end
+
 
   keg_only "Gramwave requires this TDLib version"
   depends_on :linux
