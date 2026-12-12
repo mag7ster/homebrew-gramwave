@@ -4,12 +4,28 @@ on:
     branches: [packaging/binary-archives]
     paths: [.github/workflows/tdlib.yml, packaging/tdlib.yml, packaging/gramwave-tdlib-bootstrap.rb, packaging/TDLib-LICENSE.txt, packaging/gramwave-tdlib-binary.rb.j2]
   workflow_dispatch:
+    inputs:
+      gramwave-tag:
+        description: Optional Gramwave tag to verify instead of building TDLib
+        type: string
+      gramwave-run:
+        description: Optional upstream rehearsal run ID
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  gramwave:
+    if: github.event_name == 'workflow_dispatch' && inputs.gramwave-tag != ''
+    uses: ./.github/workflows/gramwave.yml
+    with:
+      tag: ${{ inputs.gramwave-tag }}
+      run: ${{ inputs.gramwave-run }}
+
   linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.gramwave-tag == ''
     strategy:
       fail-fast: false
       matrix:
