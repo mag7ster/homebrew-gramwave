@@ -2,7 +2,7 @@ name: TDLib archives
 on:
   push:
     branches: [packaging/binary-archives]
-    paths: [.github/workflows/tdlib.yml, packaging/tdlib.yml, packaging/gramwave-tdlib-source.rb, packaging/gramwave-tdlib-binary.rb.j2]
+    paths: [.github/workflows/tdlib.yml, packaging/tdlib.yml, packaging/gramwave-tdlib-bootstrap.rb, packaging/TDLib-LICENSE.txt, packaging/gramwave-tdlib-binary.rb.j2]
   workflow_dispatch:
 
 permissions:

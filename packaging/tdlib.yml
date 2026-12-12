@@ -55,6 +55,9 @@
     - name: Build the release archive
       when: mode == 'build'
       block:
+        - name: Select the original published TDLib formula
+          ansible.builtin.command:
+            argv: "{{ execution + ['cp', '/source/packaging/gramwave-tdlib-bootstrap.rb', tap_path.stdout + '/Formula/gramwave-tdlib.rb'] }}"
         - name: Pour the existing verified TDLib bottle
           ansible.builtin.command:
             argv: "{{ execution + ['brew', 'install', '--force-bottle', formula] }}"
@@ -68,7 +71,7 @@
           changed_when: false
         - name: Archive the shared library and its link
           ansible.builtin.command:
-            argv: "{{ execution + ['tar', '-C', prefix.stdout + '/lib', '-czf', '/dist/' + archive, 'libtdjson.so.1.8.61', 'libtdjson.so'] }}"
+            argv: "{{ execution + ['tar', '-C', prefix.stdout + '/lib', '-czf', '/dist/' + archive, 'libtdjson.so.1.8.61', 'libtdjson.so', '-C', '/source/packaging', 'TDLib-LICENSE.txt'] }}"
 
     - name: Install and verify the TDLib archive
       when: mode == 'verify'

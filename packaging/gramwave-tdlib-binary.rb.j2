@@ -22,6 +22,7 @@ class GramwaveTdlib < Formula
   end
 
   def install
+    pkgshare.install "TDLib-LICENSE.txt"
     lib.install Dir["libtdjson.so*"]
     odie "TDLib shared library is missing" unless (lib/"libtdjson.so.#{version}").file?
   end

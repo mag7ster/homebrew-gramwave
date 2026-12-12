@@ -7,6 +7,13 @@ class GramwaveTdlib < Formula
   license "BSL-1.0"
   revision 3
 
+  bottle do
+    root_url "https://github.com/mag7ster/gramwave/releases/download/v0.4.3"
+    sha256 cellar: :any, x86_64_linux: "53253602caab181d42fa210d41a089adb9ccf71405ee44c239692a0a45bfb489"
+    sha256 cellar: :any, arm64_linux: "f1ddb464c16664240ca2e86a666dc5ec221e513079a8d984c01e87f00060ad69"
+  end
+
+
   keg_only "Gramwave requires this TDLib version"
   depends_on :linux
   depends_on "cmake" => :build
