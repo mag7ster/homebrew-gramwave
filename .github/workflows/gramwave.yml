@@ -58,6 +58,7 @@ jobs:
             grep -F "  gramwave-$PLATFORM.tar.gz" SHA256SUMS | shasum -a 256 -c
           fi
       - name: Start clean Linuxbrew
+        id: linuxbrew
         if: runner.os == 'Linux'
         run: |
           docker run --detach --rm --name gramwave-homebrew -e HOMEBREW_NO_AUTO_UPDATE=1 \
@@ -65,5 +66,5 @@ jobs:
             ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
             sleep infinity
       - run: ansible-playbook -i localhost, packaging/gramwave.yml
-      - if: always() && runner.os == 'Linux'
+      - if: always() && steps.linuxbrew.outcome == 'success'
         run: docker rm -f gramwave-homebrew

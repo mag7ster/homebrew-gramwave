@@ -33,6 +33,28 @@ Use `gramwave-linux-arm64.tar.gz` on ARM64. For a rehearsal use
 `gh run download RUN_ID -R mag7ster/gramwave -n desktop-linux-x86_64`
 (or `desktop-linux-arm64`). On macOS open the extracted `Gramwave.app`.
 
+To test installation before publication, use the tap checkout and a fresh Linuxbrew
+container. Replace `RUN_ID` and `vX.Y.Z` with the rehearsal run and its version.
+
+```sh
+case "$(uname -m)" in
+  x86_64) platform=linux-x86_64 ;;
+  aarch64) platform=linux-arm64 ;;
+  *) exit 1 ;;
+esac
+gh run download RUN_ID -R mag7ster/gramwave -n "desktop-$platform" -D dist
+docker run --detach --rm --name gramwave-homebrew -e HOMEBREW_NO_AUTO_UPDATE=1 \
+  -v "$PWD:/source:ro" \
+  ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
+  sleep infinity
+GITHUB_WORKSPACE="$PWD" PLATFORM="$platform" TAG=vX.Y.Z \
+  ansible-playbook -i localhost, packaging/gramwave.yml
+docker rm -f gramwave-homebrew
+```
+
+The playbook uses that checkout's TDLib formula. A rehearsal has a test API
+pair, so use a release build for Telegram sign-in and playback checks.
+
 To test a public release through Homebrew after the formula update:
 
 ```sh
