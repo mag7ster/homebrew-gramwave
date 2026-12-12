@@ -1,0 +1,40 @@
+- name: Pin the upstream Gramwave release in the tap
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    tag: "{{ lookup('env', 'TAG') }}"
+    version: "{{ tag | regex_replace('^v', '') }}"
+    base: "https://github.com/mag7ster/gramwave/releases/download/{{ tag }}"
+    dist: "{{ lookup('env', 'GRAMWAVE_ARCHIVES') }}"
+    platforms: [linux-x86_64, linux-arm64, macos-arm64]
+    checksums: "{{ dict(platforms | zip(verified.results | map(attribute='stat.checksum'))) }}"
+  tasks:
+    - name: Require a versioned upstream release
+      ansible.builtin.assert:
+        that:
+          - tag is match('^v[0-9]+\.[0-9]+\.[0-9]+$')
+          - dist is match('^/')
+
+    - name: Hash all required upstream archives
+      ansible.builtin.stat:
+        path: "{{ dist }}/gramwave-{{ item }}.tar.gz"
+        checksum_algorithm: sha256
+      loop: "{{ platforms }}"
+      register: verified
+
+    - name: Check that the release manifest lists each calculated digest
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - (item.stat.checksum + '  ' + (item.stat.path | basename)) in lookup('file', dist + '/SHA256SUMS').splitlines()
+      loop: "{{ verified.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Render the pinned Homebrew formula
+      ansible.builtin.template:
+        src: gramwave.rb.j2
+        dest: "{{ playbook_dir }}/../Formula/gramwave.rb"
+        mode: '0644'

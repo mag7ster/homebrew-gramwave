@@ -1,0 +1,66 @@
+name: Homebrew packaging
+on:
+  push:
+    branches: [packaging/binary-archives]
+    paths: [.github/workflows/tdlib.yml, packaging/tdlib.yml, packaging/gramwave-tdlib-bootstrap.rb, packaging/TDLib-LICENSE.txt, packaging/gramwave-tdlib-binary.rb.j2]
+  workflow_dispatch:
+    inputs:
+      gramwave-tag:
+        description: Optional Gramwave tag to verify instead of building TDLib
+        type: string
+      gramwave-run:
+        description: Optional upstream Linux or all-platform rehearsal run ID
+        type: string
+      gramwave-macos-run:
+        description: Optional separate Apple Silicon rehearsal run ID
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  gramwave:
+    if: github.event_name == 'workflow_dispatch' && inputs.gramwave-tag != ''
+    uses: ./.github/workflows/gramwave.yml
+    with:
+      tag: ${{ inputs.gramwave-tag }}
+      run: ${{ inputs.gramwave-run }}
+      macos-run: ${{ inputs.gramwave-macos-run }}
+
+  linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.gramwave-tag == ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and verify the TDLib archive
+        env:
+          TDLIB_ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir dist dist-checksums
+          sudo chown 1000:1000 dist
+          trap 'docker rm -f gramwave-tdlib >/dev/null 2>&1 || true' EXIT
+          for mode in build verify; do
+            docker run --detach --rm --name gramwave-tdlib \
+              -e HOMEBREW_NO_AUTO_UPDATE=1 -e HOMEBREW_MAKE_JOBS=4 \
+              -v "$PWD:/source:ro" -v "$PWD/dist:/dist" \
+              ghcr.io/homebrew/brew:7.0.16@sha256:af4248b6688e954119fc2f61fbd8a26ea85d309df91ac065913d423c57a04549 \
+              sleep infinity
+            TDLIB_MODE="$mode" ansible-playbook -i localhost, packaging/tdlib.yml
+            docker rm -f gramwave-tdlib
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tdlib-linux-${{ matrix.arch }}
+          path: |
+            dist/
+            dist-checksums/
+          if-no-files-found: error
