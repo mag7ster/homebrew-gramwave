@@ -55,13 +55,10 @@
     - name: Build the release archive
       when: mode == 'build'
       block:
-        - name: Use the pinned TDLib source recipe
+        - name: Pour the existing verified TDLib bottle
           ansible.builtin.command:
-            argv: "{{ execution + ['cp', '/source/packaging/gramwave-tdlib-source.rb', tap_path.stdout + '/Formula/gramwave-tdlib.rb'] }}"
-        - name: Build TDLib
-          ansible.builtin.command:
-            argv: "{{ execution + ['brew', 'install', '--build-from-source', formula] }}"
-        - name: Test the compiled TDLib
+            argv: "{{ execution + ['brew', 'install', '--force-bottle', formula] }}"
+        - name: Test the installed TDLib
           ansible.builtin.command:
             argv: "{{ execution + ['brew', 'test', formula] }}"
         - name: Locate the installed library
