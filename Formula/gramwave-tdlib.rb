@@ -2,7 +2,7 @@ class GramwaveTdlib < Formula
   desc "Telegram Database Library for Gramwave"
   homepage "https://core.telegram.org/tdlib"
   version "1.8.61"
-  revision 4
+  revision 5
   license "BSL-1.0"
 
   depends_on :linux
@@ -23,7 +23,9 @@ class GramwaveTdlib < Formula
 
   def install
     pkgshare.install "TDLib-LICENSE.txt"
-    lib.install Dir["libtdjson.so*"]
+    soname = "libtdjson.so.#{version}"
+    lib.install soname
+    lib.install_symlink soname => "libtdjson.so"
     odie "TDLib shared library is missing" unless (lib/"libtdjson.so.#{version}").file?
   end
 
