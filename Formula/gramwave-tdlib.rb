@@ -10,11 +10,10 @@ class GramwaveTdlib < Formula
   depends_on "zlib-ng-compat"
   keg_only "Gramwave requires this TDLib version"
 
+  url "https://github.com/mag7ster/homebrew-gramwave/releases/download/tdlib-1.8.61-r4/gramwave-tdlib-1.8.61-linux-x86_64.tar.gz"
+  sha256 "8800d4021aad2ea6d92b632866afe4cd0b896d718b1763e5bd8d788ec150ecc6"
+
   on_linux do
-    on_intel do
-      url "https://github.com/mag7ster/homebrew-gramwave/releases/download/tdlib-1.8.61-r4/gramwave-tdlib-1.8.61-linux-x86_64.tar.gz"
-      sha256 "8800d4021aad2ea6d92b632866afe4cd0b896d718b1763e5bd8d788ec150ecc6"
-    end
     on_arm do
       url "https://github.com/mag7ster/homebrew-gramwave/releases/download/tdlib-1.8.61-r4/gramwave-tdlib-1.8.61-linux-aarch64.tar.gz"
       sha256 "e078ec1044f65acc06ec2e18d780c7a69abc4a18cddb9fb7be665d8fa1b095bc"
