@@ -1,17 +1,17 @@
 class Gramwave < Formula
   desc "Read-only Telegram music player"
   homepage "https://github.com/mag7ster/gramwave"
-  version "0.4.6"
+  version "0.4.7"
   license "MIT"
 
   on_linux do
     on_intel do
-      url "https://github.com/mag7ster/gramwave/releases/download/v0.4.6/gramwave-linux-x86_64.tar.gz"
-      sha256 "355ee7bce21f6dc2e33c95e410f3b743f75d3839a580157fc1d6741cdd7f8b61"
+      url "https://github.com/mag7ster/gramwave/releases/download/v0.4.7/gramwave-linux-x86_64.tar.gz"
+      sha256 "99002619574d2c0bf231723f295861e7ee46679274ef2e1951d0d31d6543dec6"
     end
     on_arm do
-      url "https://github.com/mag7ster/gramwave/releases/download/v0.4.6/gramwave-linux-arm64.tar.gz"
-      sha256 "ecf7ee598ef515fab2fa0acefc13ee887f3fb67d216dd6ac8678c2b831dbfc5b"
+      url "https://github.com/mag7ster/gramwave/releases/download/v0.4.7/gramwave-linux-arm64.tar.gz"
+      sha256 "1aed56ddf69b85f7ffb748651602e2ad56452d1e001c936cbe1a576c4eddf456"
     end
     depends_on "alsa-lib"
     depends_on "glib"
@@ -22,8 +22,8 @@ class Gramwave < Formula
   end
 
   on_macos do
-    url "https://github.com/mag7ster/gramwave/releases/download/v0.4.6/gramwave-macos-arm64.tar.gz"
-    sha256 "8721344febc9c06ec88cc17113e4029c6b964f829b2e5bc829a522e1d0afbedf"
+    url "https://github.com/mag7ster/gramwave/releases/download/v0.4.7/gramwave-macos-arm64.tar.gz"
+    sha256 "2433c9ded9f0d66b20c9e81446809ebe6f0c7d5e14a7143fa3999cedcd952a37"
     depends_on arch: :arm64
     depends_on macos: :sequoia
     depends_on "openssl@3"
